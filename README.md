@@ -2,7 +2,23 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.3.
 
+## Run with Docker (whole platform)
+
+The web application is part of the Docker Compose of the `meditrack-platform` repository, together with
+MySQL, the six microservices and the API Gateway:
+
+```bash
+cd meditrack-platform
+docker compose up --build        # web: http://localhost:4200, API Gateway: http://localhost:8080
+```
+
+To build this local copy instead of the `main` branch on GitHub: `FRONTEND_CONTEXT=../meditrack-frontend docker compose up --build`.
+
 ## Development server
+
+`ng serve` calls the API Gateway on `http://localhost:8080` (start the backend with Docker Compose first).
+
+
 
 To start a local development server, run:
 
