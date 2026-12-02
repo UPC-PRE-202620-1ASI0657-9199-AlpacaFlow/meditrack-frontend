@@ -1,0 +1,9 @@
+node_modules
+dist
+.angular
+.git
+.firebase
+Server
+server
+db.json
+pglite-debug.log

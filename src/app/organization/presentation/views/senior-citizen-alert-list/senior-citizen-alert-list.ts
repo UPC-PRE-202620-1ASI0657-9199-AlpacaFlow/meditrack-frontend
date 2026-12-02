@@ -115,12 +115,13 @@ export class SeniorCitizenAlertList implements OnInit, OnDestroy {
 
     formatDate(date: string): string {
         if (!date) return '-';
-        return new Date(date).toLocaleDateString('es-ES', {
+        // "2026-12-01" alone is parsed as UTC midnight (the previous day in Lima), so read it as local time.
+        // The time of the alert is shown on its own line.
+        const localDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00` : date;
+        return new Date(localDate).toLocaleDateString('es-ES', {
             year: 'numeric',
             month: 'long',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
+            day: 'numeric'
         });
     }
 
