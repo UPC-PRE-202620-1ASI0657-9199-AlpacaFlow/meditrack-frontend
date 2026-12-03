@@ -121,19 +121,14 @@ export class SeniorCitizenForm implements OnChanges {
     // Log para verificar que el organizationId se está estableciendo correctamente
     console.log(`📝 Creating/updating senior citizen with organizationId: ${organizationId}`, seniorCitizen);
     
+    // Emit "saved" only when the backend confirms it. If it fails (for example, the device is
+    // already assigned to another senior citizen), the form stays open and shows the error.
+    const onSuccess = () => this.saved.emit(seniorCitizen);
     if (this.seniorCitizen) {
-      // Actualizar senior citizen existente
-      this.organizationStore.updateSeniorCitizen(seniorCitizen);
+      this.organizationStore.updateSeniorCitizen(seniorCitizen, onSuccess);
     } else {
-      // Crear nuevo senior citizen
-      // Usar el mismo patrón que doctor-form: llamar al store y emitir inmediatamente
-      // La lista recargará desde el backend en onSeniorCitizenSaved
-      this.organizationStore.addSeniorCitizen(seniorCitizen);
+      this.organizationStore.addSeniorCitizen(seniorCitizen, onSuccess);
     }
-    
-    // Emitir inmediatamente (igual que doctor-form)
-    // La lista recargará desde el backend para obtener los datos actualizados
-    this.saved.emit(seniorCitizen);
   }
 
   onCancel(): void {
