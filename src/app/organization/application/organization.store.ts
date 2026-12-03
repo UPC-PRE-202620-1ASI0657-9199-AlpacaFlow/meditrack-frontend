@@ -1380,7 +1380,7 @@ export class OrganizationStore {
    * @param seniorCitizen - The senior citizen to add.
    * @throws Error if senior citizen doesn't belong to the current organization.
    */
-  addSeniorCitizen(seniorCitizen: SeniorCitizen): void {
+  addSeniorCitizen(seniorCitizen: SeniorCitizen, onSuccess?: () => void): void {
     const currentOrganizationId = this.getCurrentOrganizationId();
     
     // Validate organizationId matches current organization
@@ -1411,6 +1411,7 @@ export class OrganizationStore {
         }
         this.loadingSignal.set(false);
         this.seniorCitizensErrorSignal.set(null); // Asegurar que no hay error
+        onSuccess?.();
       },
       error: err => {
         // Usar el signal de error específico de senior citizens en lugar del errorSignal global
@@ -1427,7 +1428,7 @@ export class OrganizationStore {
    * @param updatedSeniorCitizen - The senior citizen to update.
    * @throws Error if senior citizen doesn't belong to the current organization or organizationId is changed.
    */
-  updateSeniorCitizen(updatedSeniorCitizen: SeniorCitizen): void {
+  updateSeniorCitizen(updatedSeniorCitizen: SeniorCitizen, onSuccess?: () => void): void {
     const currentOrganizationId = this.getCurrentOrganizationId();
     
     // Validate organizationId matches current organization
@@ -1454,7 +1455,7 @@ export class OrganizationStore {
     }
     
     this.loadingSignal.set(true);
-    this.errorSignal.set(null);
+    this.seniorCitizensErrorSignal.set(null);
     this.organizationApi.updateSeniorCitizen(updatedSeniorCitizen).pipe(retry(2)).subscribe({
       next: seniorCitizen => {
         // Validate that the updated senior citizen still belongs to the current organization
@@ -1473,9 +1474,11 @@ export class OrganizationStore {
           );
         }
         this.loadingSignal.set(false);
+        onSuccess?.();
       },
       error: err => {
-        this.errorSignal.set(this.formatError(err, 'Failed to update senior citizen'));
+        // Error of the senior citizen form: shown in the form, not in the layout
+        this.seniorCitizensErrorSignal.set(this.formatError(err, 'Failed to update senior citizen'));
         this.loadingSignal.set(false);
       }
     });

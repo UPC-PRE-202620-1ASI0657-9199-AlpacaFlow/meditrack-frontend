@@ -13,6 +13,7 @@ import { OrganizationApi } from '../../../../organization/infrastructure/organiz
 import { Organization } from '../../../../organization/domain/model/organization.entity';
 import { Admin } from '../../../../organization/domain/model/admin.entity';
 import { User } from '../../../domain/model/user.entity';
+import { SubscriptionApi } from '../../../infrastructure/subscription-api';
 import { switchMap, of } from 'rxjs';
 
 @Component({
@@ -31,6 +32,7 @@ import { switchMap, of } from 'rxjs';
   styleUrl: './billing-information.css'
 })
 export class BillingInformationComponent {
+  private subscriptionApi = inject(SubscriptionApi);
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -183,6 +185,9 @@ export class BillingInformationComponent {
       next: (response) => {
         // Set auth state
         this.authStore.setAuth(response.token, response.user);
+
+        // Register the Premium plan in the Subscription Service
+        this.subscriptionApi.subscribeUserInBackground(response.user.id, 'PREMIUM');
         
         // Store planType in registration flow store for later use
         this.registrationFlowStore.setPlanType('premium');
@@ -240,6 +245,9 @@ export class BillingInformationComponent {
         // Backend created user, organization, and admin in one transaction
         // Set auth state with created user
         this.authStore.setAuth(userResponse.token, userResponse.user);
+
+        // Register the Enterprise plan of the new organization in the Subscription Service
+        this.subscriptionApi.subscribeUserInBackground(userResponse.user.id, 'ENTERPRISE');
         
         // Clear temporary registration data
         this.registrationFlowStore.clear();
