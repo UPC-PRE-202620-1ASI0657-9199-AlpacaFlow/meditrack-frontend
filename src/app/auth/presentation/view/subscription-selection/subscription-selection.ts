@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { AuthStore } from '../../../application/auth.store';
 import { RegistrationFlowStore } from '../../../application/registration-flow.store';
 import { User } from '../../../domain/model/user.entity';
+import { SubscriptionApi } from '../../../infrastructure/subscription-api';
 
 @Component({
   selector: 'app-subscription-selection',
@@ -26,6 +27,7 @@ export class SubscriptionSelectionComponent implements OnInit {
   private authStore = inject(AuthStore);
   private registrationFlowStore = inject(RegistrationFlowStore);
   private cdr = inject(ChangeDetectorRef);
+  private subscriptionApi = inject(SubscriptionApi);
 
   userRole: string = '';
   isRelative: boolean = false;
@@ -236,6 +238,9 @@ export class SubscriptionSelectionComponent implements OnInit {
         // Set auth state
         this.authStore.setAuth(response.token, response.user);
         console.log('[SubscriptionSelection] Auth state set. User:', response.user);
+
+        // Register the Free plan in the Subscription Service
+        this.subscriptionApi.subscribeUserInBackground(response.user.id, 'FREE');
         
         // Store planType in registration flow store for later use
         this.registrationFlowStore.setPlanType('freemium');

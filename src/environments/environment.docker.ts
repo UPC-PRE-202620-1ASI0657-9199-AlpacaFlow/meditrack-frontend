@@ -14,6 +14,7 @@ export const environment = {
   platformProviderAuthEndpointPath: '/auth',
   platformProviderDevicesEndpointPath: '/api/v1/devices',
   platformProviderAlertsEndpointPath: '/api/v1/alerts',
+  platformProviderSubscriptionsEndpointPath: '/api/v1/subscriptions',
 
   appName: 'MediTrack'
 };
